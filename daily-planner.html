@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Planner - Task Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #E3F2FD 0%, #E8F5E9 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1976D2 0%, #00897B 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+            padding: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .left-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .input-section {
+            background: #F5F5F5;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #1976D2;
+        }
+        
+        .input-section h2 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #1976D2;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+            font-size: 13px;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #1976D2;
+            box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .btn-add {
+            background: linear-gradient(135deg, #1976D2 0%, #0D47A1 100%);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: transform 0.2s;
+        }
+        
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
+        }
+        
+        .btn-add:active {
+            transform: translateY(0);
+        }
+        
+        .view-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .view-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+        
+        .view-btn.active {
+            border-color: #1976D2;
+            background: #E3F2FD;
+            color: #1976D2;
+        }
+        
+        .tasks-section {
+            display: none;
+        }
+        
+        .tasks-section.active {
+            display: block;
+        }
+        
+        .day-column {
+            background: #FAFAFA;
+            border-radius: 8px;
+            padding: 15px;
+            border-left: 4px solid #00897B;
+        }
+        
+        .day-column h3 {
+            color: #00897B;
+            font-size: 14px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .task-item {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            border-left: 3px solid #1976D2;
+            transition: all 0.3s;
+        }
+        
+        .task-item.completed {
+            opacity: 0.6;
+            background: #F0F0F0;
+        }
+        
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: #999;
+        }
+        
+        .task-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        
+        .task-content {
+            flex: 1;
+        }
+        
+        .task-text {
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 4px;
+            font-size: 13px;
+        }
+        
+        .task-meta {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .task-time {
+            font-size: 11px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .task-category {
+            display: inline-block;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .category-work {
+            background: #BBDEFB;
+            color: #0D47A1;
+        }
+        
+        .category-personal {
+            background: #C8E6C9;
+            color: #1B5E20;
+        }
+        
+        .category-shopping {
+            background: #FFE0B2;
+            color: #E65100;
+        }
+        
+        .category-health {
+            background: #F8BBD0;
+            color: #880E4F;
+        }
+        
+        .category-other {
+            background: #D1C4E9;
+            color: #311B92;
+        }
+        
+        .btn-delete {
+            background: #FF6B6B;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            flex-shrink: 0;
+        }
+        
+        .btn-delete:hover {
+            background: #FF5252;
+        }
+        
+        .right-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, #1976D2 0%, #0D47A1 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stats-card h3 {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stats-card .number {
+            font-size: 32px;
+            font-weight: bold;
+        }
+        
+        .stats-card.green {
+            background: linear-gradient(135deg, #00897B 0%, #004D40 100%);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+        
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        .empty-state p {
+            font-size: 14px;
+        }
+        
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+        }
+        
+        .reminder-badge {
+            display: inline-block;
+            background: #FF6B6B;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            margin-left: 5px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Daily Planner</h1>
+            <p>Organize your tasks, track progress, and stay productive</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="left-section">
+                <!-- Add Task Form -->
+                <div class="input-section">
+                    <h2>Add New Task</h2>
+                    <form id="taskForm" onsubmit="addTask(event)">
+                        <div class="form-group">
+                            <label>Task Title</label>
+                            <input type="text" id="taskTitle" placeholder="Enter your task..." required>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Date</label>
+                                <input type="date" id="taskDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Time (Optional)</label>
+                                <input type="time" id="taskTime">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Category</label>
+                                <select id="taskCategory">
+                                    <option value="work">Work</option>
+                                    <option value="personal">Personal</option>
+                                    <option value="shopping">Shopping</option>
+                                    <option value="health">Health</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Reminder?</label>
+                                <select id="taskReminder">
+                                    <option value="none">None</option>
+                                    <option value="15min">15 min before</option>
+                                    <option value="1hour">1 hour before</option>
+                                    <option value="1day">1 day before</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn-add">+ Add Task</button>
+                    </form>
+                </div>
+                
+                <!-- View Toggle -->
+                <div class="view-toggle">
+                    <button class="view-btn active" onclick="switchView('today')">Today's Tasks</button>
+                    <button class="view-btn" onclick="switchView('week')">Weekly View</button>
+                </div>
+                
+                <!-- Today's View -->
+                <div id="todayView" class="tasks-section active">
+                    <h2 style="color: #1976D2; margin-bottom: 15px; font-size: 18px;">Today's Tasks</h2>
+                    <div id="todayTasks"></div>
+                </div>
+                
+                <!-- Weekly View -->
+                <div id="weekView" class="tasks-section">
+                    <h2 style="color: #1976D2; margin-bottom: 15px; font-size: 18px;">Weekly View</h2>
+                    <div class="week-grid" id="weekGrid"></div>
+                </div>
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="right-sidebar">
+                <div class="stats-card">
+                    <h3>Total Tasks</h3>
+                    <div class="number" id="totalTasks">0</div>
+                </div>
+                
+                <div class="stats-card green">
+                    <h3>Completed</h3>
+                    <div class="number" id="completedTasks">0</div>
+                </div>
+                
+                <div style="background: #F5F5F5; padding: 15px; border-radius: 8px; font-size: 12px; color: #666; line-height: 1.6;">
+                    <strong style="color: #333;">Quick Tips:</strong>
+                    <ul style="margin-left: 15px; margin-top: 8px;">
+                        <li>✓ Check tasks to mark them done</li>
+                        <li>⏰ Set reminders for important tasks</li>
+                        <li>📊 Track weekly progress</li>
+                        <li>🎯 Organize by categories</li>
+                    </ul>
+                </div>
+                
+                <button onclick="exportData()" style="width: 100%; padding: 10px; background: #00897B; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; margin-top: 10px;">
+                    📥 Export Data
+                </button>
+                
+                <button onclick="clearAllTasks()" style="width: 100%; padding: 10px; background: #FF6B6B; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; margin-top: 10px;">
+                    🗑️ Clear All
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize
+        let tasks = JSON.parse(localStorage.getItem('dailyPlannerTasks')) || [];
+        
+        // Set today's date as default
+        document.getElementById('taskDate').valueAsDate = new Date();
+        
+        // Add Task
+        function addTask(e) {
+            e.preventDefault();
+            
+            const task = {
+                id: Date.now(),
+                title: document.getElementById('taskTitle').value,
+                date: document.getElementById('taskDate').value,
+                time: document.getElementById('taskTime').value,
+                category: document.getElementById('taskCategory').value,
+                reminder: document.getElementById('taskReminder').value,
+                completed: false
+            };
+            
+            tasks.push(task);
+            saveTasks();
+            renderTasks();
+            document.getElementById('taskForm').reset();
+            document.getElementById('taskDate').valueAsDate = new Date();
+        }
+        
+        // Toggle Task Completion
+        function toggleTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveTasks();
+                renderTasks();
+            }
+        }
+        
+        // Delete Task
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            saveTasks();
+            renderTasks();
+        }
+        
+        // Save to LocalStorage
+        function saveTasks() {
+            localStorage.setItem('dailyPlannerTasks', JSON.stringify(tasks));
+        }
+        
+        // Render Tasks
+        function renderTasks() {
+            const today = new Date().toISOString().split('T')[0];
+            const todayTasks = tasks.filter(t => t.date === today);
+            
+            // Today's View
+            const todayContainer = document.getElementById('todayTasks');
+            if (todayTasks.length === 0) {
+                todayContainer.innerHTML = '<div class="empty-state"><p>No tasks for today. Add one to get started!</p></div>';
+            } else {
+                todayContainer.innerHTML = todayTasks.map(task => `
+                    <div class="task-item ${task.completed ? 'completed' : ''}">
+                        <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''} 
+                            onchange="toggleTask(${task.id})">
+                        <div class="task-content">
+                            <div class="task-text">${task.title}</div>
+                            <div class="task-meta">
+                                <span class="task-time">⏰ ${task.time || 'No time set'}</span>
+                                <span class="task-category category-${task.category}">${task.category}</span>
+                                ${task.reminder !== 'none' ? `<span class="reminder-badge">🔔 ${task.reminder}</span>` : ''}
+                            </div>
+                        </div>
+                        <button class="btn-delete" onclick="deleteTask(${task.id})">Delete</button>
+                    </div>
+                `).join('');
+            }
+            
+            // Weekly View
+            const weekGrid = document.getElementById('weekGrid');
+            const days = {};
+            for (let i = 0; i < 7; i++) {
+                const date = new Date();
+                date.setDate(date.getDate() + i);
+                const dateStr = date.toISOString().split('T')[0];
+                const dayName = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][date.getDay()];
+                const dayTasks = tasks.filter(t => t.date === dateStr);
+                
+                days[dateStr] = { dayName, tasks: dayTasks };
+            }
+            
+            weekGrid.innerHTML = Object.entries(days).map(([date, data]) => `
+                <div class="day-column">
+                    <h3>${data.dayName}<br>${date.split('-')[2]}</h3>
+                    ${data.tasks.length === 0 ? '<p style="color:#999; font-size:12px;">No tasks</p>' : ''}
+                    ${data.tasks.map(task => `
+                        <div style="font-size: 11px; padding: 6px; background: white; border-radius: 4px; margin-bottom: 4px; border-left: 2px solid #1976D2;">
+                            <strong>${task.title.substring(0, 15)}${task.title.length > 15 ? '...' : ''}</strong><br>
+                            <span style="color: #666;">${task.time || '-'}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `).join('');
+            
+            // Update Stats
+            document.getElementById('totalTasks').textContent = tasks.length;
+            document.getElementById('completedTasks').textContent = tasks.filter(t => t.completed).length;
+        }
+        
+        // Switch View
+        function switchView(view) {
+            document.querySelectorAll('.tasks-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(view === 'today' ? 'todayView' : 'weekView').classList.add('active');
+            
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+        
+        // Export Data
+        function exportData() {
+            const dataStr = JSON.stringify(tasks, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `daily-planner-backup-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            alert('✓ Data exported successfully!');
+        }
+        
+        // Clear All
+        function clearAllTasks() {
+            if (confirm('Are you sure? This will delete all tasks.')) {
+                tasks = [];
+                saveTasks();
+                renderTasks();
+                alert('✓ All tasks cleared!');
+            }
+        }
+        
+        // Initial Render
+        renderTasks();
+    </script>
+</body>
+</html>
